@@ -54,9 +54,14 @@ export function HeroSlider() {
             {s.video ? (
               <video
                 ref={(el) => {
-                  if (el && idx === activeIndex) {
+                  if (el) {
+                    el.defaultMuted = true;
                     el.muted = true;
-                    el.play().catch(() => {});
+                    if (idx === activeIndex) {
+                      el.play().catch(() => {});
+                    } else {
+                      el.pause();
+                    }
                   }
                 }}
                 className="hero-media"

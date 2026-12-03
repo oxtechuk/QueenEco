@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Navigation\AdminNavigationGroup;
 use App\Http\Middleware\SetAdminLocale;
 use App\Services\AdminAppearance;
+use App\Services\StoreSettings;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -35,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
-            ->brandName('Queen Souhaila')
+            ->brandName(fn (): string => StoreSettings::get()['nameEn'] ?? 'Queen Souhaila')
             ->brandLogo(fn (): View => view('filament.admin.brand-logo'))
             ->brandLogoHeight('2.75rem')
             ->colors(fn (): array => AdminAppearance::filamentColors())
@@ -46,13 +47,10 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->sidebarCollapsibleOnDesktop()
-            ->sidebarWidth('17rem')
+            ->sidebarWidth('15rem')
             ->collapsibleNavigationGroups()
             ->maxContentWidth('full')
-            ->navigationGroups(array_map(
-                fn (AdminNavigationGroup $group): string => $group->name,
-                AdminNavigationGroup::cases(),
-            ))
+            ->navigationGroups(AdminNavigationGroup::class)
             ->userMenuItems([
                 Action::make('switchLocale')
                     ->label(fn (): string => __('admin.locale.switch_to'))
