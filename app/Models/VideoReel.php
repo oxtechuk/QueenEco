@@ -77,7 +77,7 @@ class VideoReel extends Model
             return [
                 'sourceType' => 'youtube',
                 'videoUrl' => null,
-                'embedUrl' => "https://www.youtube.com/embed/{$id}?autoplay=1&mute=1&loop=1&playlist={$id}&playsinline=1&rel=0&modestbranding=1",
+                'embedUrl' => "https://www.youtube.com/embed/{$id}?autoplay=1&mute=1&loop=1&playlist={$id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1",
                 'videoId' => $id,
                 'defaultPoster' => "https://i.ytimg.com/vi/{$id}/hqdefault.jpg",
             ];

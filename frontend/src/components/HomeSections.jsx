@@ -413,6 +413,8 @@ export function VideoReels({ fallbackProducts = [] }) {
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(0);
   const [muted, setMuted] = useState(true);
+  const videoRef = useRef(null);
+  const iframeRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -451,11 +453,34 @@ export function VideoReels({ fallbackProducts = [] }) {
         },
       }));
 
-  if (!items.length) return null;
-
-  const safeActive = active % items.length;
+  const safeActive = items.length ? active % items.length : 0;
   const current = items[safeActive];
   const go = (delta) => setActive((prev) => (prev + delta + items.length) % items.length);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.defaultMuted = true;
+    el.muted = muted;
+    el.play().catch(() => {});
+  }, [safeActive, current?.videoUrl, muted]);
+
+  if (!items.length) return null;
+
+  const toggleMute = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
+      videoRef.current.play().catch(() => {});
+    }
+    if (iframeRef.current && current?.sourceType === 'youtube') {
+      iframeRef.current.contentWindow?.postMessage(
+        JSON.stringify({ event: 'command', func: nextMuted ? 'mute' : 'unMute', args: '' }),
+        '*'
+      );
+    }
+  };
 
   const product = current?.product;
   const off = product ? discountPercent(product.price, product.compareAt) : 0;
@@ -481,11 +506,7 @@ export function VideoReels({ fallbackProducts = [] }) {
               if (Math.abs(offset) > 2) return null;
               const isCenter = offset === 0;
               const thumb = item.poster || item.product?.image;
-
-              let embedSrc = item.embedUrl;
-              if (item.sourceType === 'youtube' && embedSrc) {
-                embedSrc = muted ? embedSrc : embedSrc.replace('mute=1', 'mute=0');
-              }
+              const embedSrc = item.embedUrl;
 
               return (
                 <div
@@ -501,18 +522,27 @@ export function VideoReels({ fallbackProducts = [] }) {
                   {isCenter && item.sourceType === 'file' && item.videoUrl ? (
                     <>
                       <video
+                        ref={(el) => {
+                          videoRef.current = el;
+                          if (el) {
+                            el.defaultMuted = true;
+                            el.muted = muted;
+                            el.play().catch(() => {});
+                          }
+                        }}
                         key={item.videoUrl}
                         src={item.videoUrl}
                         poster={thumb || undefined}
                         autoPlay
                         loop
-                        muted={muted}
+                        muted
                         playsInline
+                        preload="auto"
                       />
                       <button
                         type="button"
                         className="reel-mute"
-                        onClick={() => setMuted((m) => !m)}
+                        onClick={toggleMute}
                         aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
                         title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
                       >
@@ -522,19 +552,19 @@ export function VideoReels({ fallbackProducts = [] }) {
                   ) : isCenter && (item.sourceType === 'youtube' || item.sourceType === 'instagram') && embedSrc ? (
                     <>
                       <iframe
-                        key={`${item.id}-${item.sourceType === 'youtube' ? muted : 'ig'}`}
+                        ref={iframeRef}
+                        key={item.id}
                         src={embedSrc}
                         title={item.title || 'فيديو العرض'}
                         className={`reel-iframe is-${item.sourceType}`}
                         allow="autoplay; encrypted-media; picture-in-picture; clipboard-write"
                         allowFullScreen
-                        loading="lazy"
                       />
                       {item.sourceType === 'youtube' && (
                         <button
                           type="button"
                           className="reel-mute"
-                          onClick={() => setMuted((m) => !m)}
+                          onClick={toggleMute}
                           aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
                           title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
                         >
