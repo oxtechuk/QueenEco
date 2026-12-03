@@ -58,6 +58,6 @@ class ProductImage extends Model
             return $this->path;
         }
 
-        return url(Storage::url($this->path));
+        return '/storage/'.ltrim($this->path, '/');
     }
 }

@@ -66,7 +66,7 @@ class Banner extends Model
             return $path;
         }
 
-        return url(Storage::url($path));
+        return '/storage/'.ltrim($path, '/');
     }
 
     public function getActivitylogOptions(): LogOptions
