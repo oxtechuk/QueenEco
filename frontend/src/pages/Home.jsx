@@ -37,7 +37,7 @@ export default function Home() {
         <ProductRow products={rowItems(best)} />
       </section>
 
-      <VideoReels fallbackProducts={rowItems(newArrivals) || rowItems(best) || []} />
+      <VideoReels fallbackProducts={newArrivals.data?.items?.length ? newArrivals.data.items : (best.data?.items || [])} />
 
       <section className="section">
         <SectionTitle eyebrow="تسوقي حسب المجموعة" title="استكشفي مجموعاتنا" />
